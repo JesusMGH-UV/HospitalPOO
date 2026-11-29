@@ -23,4 +23,4 @@ Proyecto final de la experiencia educativa **Diseño y Programación Orientada a
 ## Instrucciones de ejecución
 1. Clonar el repositorio:
    ```bash
-   git clone <URL-DE-TU-REPOSITORIO>
+   git clone <https://github.com/JesusMGH-UV/HospitalPOO.git>
