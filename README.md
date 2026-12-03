@@ -62,7 +62,7 @@ HospitalPOO/
     │   └── EstudioLaboratorio.java
     └── servicio/
         ├── HospitalServicio.java
-└── GeneradorRecibo.java
+        └── GeneradorRecibo.java
 ```
 
 ---
