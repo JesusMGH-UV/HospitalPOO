@@ -1,0 +1,22 @@
+# Casos de Prueba — HospitalPOO
+
+**Proyecto:** Sistema de Gestión Hospitalaria (`HospitalPOO`)  
+**Dominio:** Hospital (Equipo 4)  
+**Integrantes:** Jesús Manuel Gutiérrez Hipólito, Rubén Morales Olán
+
+> Nota: Las pruebas se ejecutan partiendo de los datos precargados por `cargarDatosIniciales()` (`PAC-01`, `PAC-02`, `MED-01`, `ENF-01`, `CON-100` y `LAB-200`).
+
+| ID | Descripción | Entrada | Resultado esperado | Resultado obtenido | Estatus |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **CP-01** | Registrar paciente válido con creación automática de expediente (RF-01) | Opción `1`; ID: `PAC-03`, Nombre: `Maria Perez`, Tel: `921-555-0101`, CURP: `PEMA980202MVZ`, Sangre: `B+` | Paciente creado y expediente `EXP-PAC-03` generado por composición | Paciente registrado con éxito y expediente `EXP-PAC-03` creado | Pass |
+| **CP-02** | Rechazar registro con ID duplicado (validación de integridad) | Opción `1`; ID: `PAC-01` (ya existente) con datos de prueba | Sistema lanza `HospitalException` e impide duplicar el registro | Mensaje mostrado: `Error: Ya existe un registro con el ID: PAC-01` | Pass |
+| **CP-03** | Registrar personal médico de tipo `Enfermero` (RF-02) | Opción `2`, Tipo `2`; ID: `ENF-02`, Nombre: `Jorge Silva`, Tel: `921-888-1212`, Cédula: `CED-66102`, Salario: `11000`, Área: `Pediatria`, Horas extra: `5`, Nocturno: `n` | Enfermero registrado y visible en el directorio y en nómina | Enfermero `ENF-02` registrado correctamente en el sistema | Pass |
+| **CP-04** | Consultar directorio activo verificando polimorfismo en `Persona` (RF-03) | Opción `3` | Lista de tipo `Persona` imprime resúmenes distintos para `Paciente`, `MedicoEspecialista` y `Enfermero` | Cada subclase respondió con su propio formato de `obtenerResumenRol()` | Pass |
+| **CP-05** | Calcular nómina polimórfica de `PersonalMedico` (RF-04) | Opción `4` (con datos precargados: `MED-01` con 4 guardias y `ENF-01` con 6 horas extra y turno nocturno) | `MED-01`: `$22800.00`; `ENF-01`: `$14080.00`; Total nómina inicial: `$36880.00` | Cálculos exactos mostrados en consola (`$22800.00`, `$14080.00` y total `$36880.00`) | Pass |
+| **CP-06** | Registrar estudio de laboratorio estándar y emitir recibo por `Facturable` (RF-05, RF-06) | Opción `5`, Tipo `2`; Folio: `LAB-201`, Paciente: `PAC-02`, Estudio: `Quimica Sanguinea`, Costo base: `500`, Urgente: `n` | Estudio creado, nota agregada a `EXP-PAC-02` y recibo por `$580.00` (500 + 16% IVA) | Estudio registrado y recibo emitido por `GeneradorRecibo` con total `$580.00` | Pass |
+| **CP-07** | Emitir estado de cuenta consolidado polimórfico (RF-06) | Opción `6` (con `CON-100` y `LAB-200` urgente precargados) | `CON-100`: `$754.00`; `LAB-200`: `$962.80`; Total consolidado inicial: `$1716.80` | Estado de cuenta impreso recorriendo `List<Facturable>` con total `$1716.80` | Pass |
+| **CP-08** | Consultar expediente clínico de paciente con historial (RF-07) | Opción `7`; ID: `PAC-01` | Muestra folio `EXP-PAC-01`, tipo de sangre `O+` y las notas de `CON-100` y `LAB-200` | Expediente mostrado con ambas notas registradas automáticamente | Pass |
+| **CP-09** | Actualizar guardias de médico y verificar cambio en nómina (RF-08) | Opción `8`, Subopción `2`; ID: `MED-01`, Nueva cantidad: `6` guardias; luego Opción `4` | Guardias actualizadas y nuevo salario de `MED-01` calculado en `$25200.00` | Datos actualizados; al consultar nómina `MED-01` refleja `$25200.00` | Pass |
+| **CP-10** | Rechazar baja lógica de médico con consulta pendiente (regla de negocio, RF-09) | Opción `9`; ID: `MED-01` (con consulta `CON-100` activa) | Sistema rechaza la baja lanzando `HospitalException` por regla de negocio | Mensaje mostrado: `Regla de negocio: no se puede dar de baja al medico MED-01 porque tiene la consulta pendiente CON-100.` | Pass |
+| **CP-11** | Cancelar consulta médica por folio y liberar al médico (RF-10) | Opción `10`; Folio: `CON-100`; después Opción `9` con ID: `MED-01` | Consulta `CON-100` eliminada de la lista y baja lógica posterior de `MED-01` permitida | `CON-100` cancelada correctamente y `MED-01` dado de baja lógica (`activo = false`) | Pass |
+| **CP-12** | Aplicar baja lógica a paciente conservando su expediente clínico (RF-09) | Opción `9`; ID: `PAC-01`; luego Opción `3` y Opción `7` con `PAC-01` | `PAC-01` deja de aparecer en el directorio activo, pero su expediente `EXP-PAC-01` sigue consultable con `Estado activo: false` | Baja lógica aplicada; ya no sale en directorio activo y su expediente permanece íntegro | Pass |
