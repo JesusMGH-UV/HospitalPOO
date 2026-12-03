@@ -1,0 +1,201 @@
+@startuml HospitalPOO
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 6
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam packageStyle rectangle
+
+title Diagrama de Clases UML - Sistema de Gestión Hospitalaria (HospitalPOO)
+
+package "interfaz" {
+    interface Facturable {
+        + calcularCosto(): double
+        + generarDetalleCobro(): String
+    }
+}
+
+package "excepciones" {
+    class HospitalException {
+        + HospitalException(mensaje: String)
+    }
+}
+
+package "modelo" {
+    abstract class Persona {
+        # id: String
+        # nombre: String
+        # telefono: String
+        # activo: boolean
+        + Persona(id: String, nombre: String, telefono: String)
+        + getId(): String
+        + getNombre(): String
+        + getTelefono(): String
+        + isActivo(): boolean
+        + setNombre(nombre: String): void
+        + setTelefono(telefono: String): void
+        + setActivo(activo: boolean): void
+        + obtenerFichaBasica(): String
+        + {abstract} obtenerResumenRol(): String
+    }
+
+    class ExpedienteClinico {
+        # folio: String
+        # tipoSangre: String
+        # notasMedicas: List<String>
+        + ExpedienteClinico(folio: String, tipoSangre: String)
+        + agregarNota(nota: String): void
+        + getFolio(): String
+        + getTipoSangre(): String
+        + getNotasMedicas(): List<String>
+    }
+
+    class Paciente {
+        # curp: String
+        # expediente: ExpedienteClinico
+        + Paciente(id: String, nombre: String, telefono: String, curp: String, tipoSangre: String)
+        + getCurp(): String
+        + getExpediente(): ExpedienteClinico
+        + obtenerResumenRol(): String
+    }
+
+    abstract class PersonalMedico {
+        # cedulaProfesional: String
+        # salarioBase: double
+        + PersonalMedico(id: String, nombre: String, telefono: String, cedulaProfesional: String, salarioBase: double)
+        + getCedulaProfesional(): String
+        + getSalarioBase(): double
+        + {abstract} calcularSalario(): double
+    }
+
+    class MedicoEspecialista {
+        + {static} BONO_POR_GUARDIA: double = 1200.0
+        # especialidad: String
+        # guardiasRealizadas: int
+        + MedicoEspecialista(id: String, nombre: String, telefono: String, cedula: String, salarioBase: double, especialidad: String, guardiasRealizadas: int)
+        + getEspecialidad(): String
+        + getGuardiasRealizadas(): int
+        + setEspecialidad(especialidad: String): void
+        + setGuardiasRealizadas(guardiasRealizadas: int): void
+        + calcularSalario(): double
+        + obtenerResumenRol(): String
+    }
+
+    class Enfermero {
+        + {static} PAGO_HORA_EXTRA: double = 180.0
+        + {static} BONO_NOCTURNO: double = 1500.0
+        # areaAsignada: String
+        # horasExtra: int
+        # turnoNocturno: boolean
+        + Enfermero(id: String, nombre: String, telefono: String, cedulaProfesional: String, salarioBase: double, areaAsignada: String, horasExtra: int, turnoNocturno: boolean)
+        + getAreaAsignada(): String
+        + getHorasExtra(): int
+        + isTurnoNocturno(): boolean
+        + setAreaAsignada(areaAsignada: String): void
+        + setHorasExtra(horasExtra: int): void
+        + setTurnoNocturno(turnoNocturno: boolean): void
+        + calcularSalario(): double
+        + obtenerResumenRol(): String
+    }
+
+    class ConsultaMedica {
+        + {static} TARIFA_BASE: double = 650.0
+        + {static} IVA: double = 0.16
+        # folioConsulta: String
+        # paciente: Paciente
+        # medico: MedicoEspecialista
+        # diagnostico: String
+        + ConsultaMedica(folioConsulta: String, paciente: Paciente, medico: MedicoEspecialista, diagnostico: String)
+        + getFolioConsulta(): String
+        + getPaciente(): Paciente
+        + getMedico(): MedicoEspecialista
+        + getDiagnostico(): String
+        + calcularCosto(): double
+        + generarDetalleCobro(): String
+    }
+
+    class EstudioLaboratorio {
+        + {static} CARGO_URGENCIA: double = 350.0
+        + {static} IVA: double = 0.16
+        # folioEstudio: String
+        # paciente: Paciente
+        # tipoEstudio: String
+        # costoBase: double
+        # urgente: boolean
+        + EstudioLaboratorio(folioEstudio: String, paciente: Paciente, tipoEstudio: String, costoBase: double, urgente: boolean)
+        + getFolioEstudio(): String
+        + getPaciente(): Paciente
+        + getTipoEstudio(): String
+        + getCostoBase(): double
+        + isUrgente(): boolean
+        + calcularCosto(): double
+        + generarDetalleCobro(): String
+    }
+}
+
+package "servicio" {
+    class HospitalServicio {
+        - personas: List<Persona>
+        - consultas: List<ConsultaMedica>
+        - estudios: List<EstudioLaboratorio>
+        + HospitalServicio()
+        + cargarDatosIniciales(): void
+        + buscarPersonaPorId(id: String): Persona
+        + buscarPacienteActivo(id: String): Paciente
+        + buscarMedicoActivo(id: String): MedicoEspecialista
+        + registrarPersona(persona: Persona): void
+        + registrarConsulta(folio: String, idPaciente: String, idMedico: String, diagnostico: String): ConsultaMedica
+        + registrarEstudio(folio: String, idPaciente: String, tipoEstudio: String, costoBase: double, urgente: boolean): EstudioLaboratorio
+        + obtenerPersonasActivas(): List<Persona>
+        + obtenerPersonalMedicoActivo(): List<PersonalMedico>
+        + obtenerServiciosFacturables(): List<Facturable>
+        + actualizarTelefono(id: String, nuevoTelefono: String): void
+        + actualizarOperativoPersonal(id: String, cantidad: int): void
+        + darDeBajaLogica(id: String): void
+        + cancelarConsulta(folio: String): void
+        + getPersonas(): List<Persona>
+        + getConsultas(): List<ConsultaMedica>
+        + getEstudios(): List<EstudioLaboratorio>
+    }
+
+    class GeneradorRecibo {
+        + generarReciboTexto(servicio: Facturable): String
+        + imprimirEstadoDeCuenta(servicios: List<Facturable>): double
+    }
+}
+
+package "app" {
+    class Main {
+        + {static} main(args: String[]): void
+    }
+}
+
+' 1. Herencia (3 niveles)
+Persona <|-- Paciente
+Persona <|-- PersonalMedico
+PersonalMedico <|-- MedicoEspecialista
+PersonalMedico <|-- Enfermero
+
+' 2. Implementación de interfaz
+Facturable <|.. ConsultaMedica
+Facturable <|.. EstudioLaboratorio
+
+' 3. Composición (ciclo de vida dependiente)
+Paciente "1" *-- "1" ExpedienteClinico : posee
+
+' 4. Agregación (ciclo de vida independiente)
+HospitalServicio "1" o-- "0..*" Persona : gestiona
+HospitalServicio "1" o-- "0..*" ConsultaMedica : administra
+HospitalServicio "1" o-- "0..*" EstudioLaboratorio : administra
+
+' 5. Asociación
+ConsultaMedica "0..*" --> "1" Paciente : atiende
+ConsultaMedica "0..*" --> "1" MedicoEspecialista : asigna
+EstudioLaboratorio "0..*" --> "1" Paciente : practica
+
+' 6. Dependencia
+GeneradorRecibo ..> Facturable : <<usa>>
+HospitalServicio ..> HospitalException : <<lanza>>
+Main ..> HospitalServicio : <<usa>>
+Main ..> GeneradorRecibo : <<usa>>
+@enduml
