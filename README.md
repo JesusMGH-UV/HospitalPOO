@@ -90,4 +90,4 @@ HospitalPOO/
 ---
 
 ## Video explicativo
-- **Enlace al video:** [Ver video explicativo de HospitalPOO](https://drive.google.com/file/d/1jPGP3vanyNh_sbJpAuyWEHNHf70vk6jS/view?usp=sharing)
+- **Enlace al video:** [Ver video explicativo de HospitalPOO](https://drive.google.com/file/d/1JDDZ32xAd8UUtyNLvUyMufLOdvi8UgE_/view?usp=sharing)
